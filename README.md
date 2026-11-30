@@ -15,7 +15,18 @@ Stack: Next.js (App Router, TypeScript) di Vercel + Supabase (PostgreSQL, Auth, 
 - `src/lib/validation/` — pengecekan otomatis V1–V6 sesuai dokumen desain.
 - `scripts/check-reports.ts` — cek file ESB di komputer tanpa database.
 
-Tahap berikutnya: upload ke Supabase, report menu/per jam/P&L/Balance Sheet/POS bulanan, lalu dashboard.
+**Tahap 2 (upload)**
+
+- `/login` — masuk dengan akun Supabase Auth. Role diatur di tabel `user_roles`.
+- `/upload` — owner/direksi mengunggah General Ledger atau Daily Sales Summary (.xlsx).
+  Alurnya: periksa file (V1–V6 + perbandingan dengan data yang sudah tersimpan) → simpan.
+  File baru untuk bulan yang sama menggantikan data lama (batch lama menjadi `superseded`).
+  Bulan yang sudah `final` hanya bisa diganti owner dengan konfirmasi.
+- `src/lib/import/` — logika periksa dan simpan, dipakai halaman upload dan `npm run import:reports`.
+- `supabase/migrations/…_import.sql` — fungsi `import_gl` / `import_daily_sales` (satu transaksi),
+  view `*_active`, dan bucket Storage `esb-reports` untuk arsip file asli.
+
+Tahap berikutnya: report menu/per jam/P&L/Balance Sheet/POS bulanan, lalu dashboard.
 
 ## Menjalankan
 
@@ -43,5 +54,21 @@ ESB_FIXTURES_DIR=fixtures npm test
 
 ## Database
 
-Migrasi dijalankan dengan Supabase CLI (`supabase db push`) setelah project Supabase dibuat.
+Migrasi dijalankan dengan Supabase CLI (`supabase db push`), atau dengan menempel isi file
+`supabase/migrations/*.sql` secara berurutan di Supabase SQL Editor.
+
+Environment variable yang dibutuhkan aplikasi (Vercel):
+
+| Nama | Isi |
+| --- | --- |
+| `SUPABASE_URL` | URL project, misalnya `https://xxxx.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | kunci service role (rahasia, hanya dipakai di server) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | kunci anon / publishable (untuk login) |
+
+Impor dari command line (tanpa halaman upload):
+
+```bash
+npm run import:reports -- --dry-run "General Ledger Report.xlsx"   # hanya periksa
+npm run import:reports -- "General Ledger Report.xlsx" "Daily Sales Summary Report.xlsx"
+```
 Kunci akses disimpan sebagai environment variable (lihat `.env.example`), tidak pernah di repository.
