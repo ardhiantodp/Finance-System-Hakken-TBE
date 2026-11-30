@@ -3,7 +3,8 @@ import { REPORT_LABEL } from "@/lib/import/import-report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signOut } from "../login/actions";
 import { UploadForm } from "./upload-form";
-import { AppNav } from "../app-nav";
+import { AppShell } from "../app-nav";
+import { Icon } from "../icons";
 
 export const dynamic = "force-dynamic";
 
@@ -29,17 +30,19 @@ export default async function UploadPage() {
   if (!canUpload(user)) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16">
+        <div className="card card-pad">
         <h1 className="text-2xl font-semibold">Upload report ESB</h1>
         {user?.configError ? (
-          <p className="mt-4 text-red-600">{user.configError}</p>
+          <p className="mt-4 text-bad">{user.configError}</p>
         ) : (
-          <p className="mt-4 text-neutral-600 dark:text-neutral-300">
+          <p className="mt-4 text-muted">
             Akun {user?.email} belum punya akses upload. Hanya owner dan direksi yang bisa mengunggah report.
           </p>
         )}
         <form action={signOut} className="mt-6">
           <button className="btn-secondary">Keluar</button>
         </form>
+        </div>
       </main>
     );
   }
@@ -52,55 +55,69 @@ export default async function UploadPage() {
   const batches = (data ?? []) as unknown as BatchRow[];
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <AppNav user={user!} active="upload" />
-      <h1 className="mt-6 text-2xl font-semibold">Upload report ESB</h1>
+    <AppShell user={user!} active="upload">
+      <div className="space-y-6">
+        <section>
+          <h1 className="text-3xl font-semibold tracking-tight">Upload report ESB</h1>
+          <p className="mt-2 text-sm text-muted">Data baru langsung masuk ke dashboard setelah lolos pemeriksaan.</p>
+        </section>
 
-      <section className="mt-6 rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
-        <p className="font-medium text-neutral-800 dark:text-neutral-100">Cara ekspor dari ESB</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li><b>General Ledger</b>: periode tanggal 1 bulan berjalan s.d. kemarin, Branch per outlet, Account All.</li>
-          <li><b>Daily Sales Summary</b>: periode sama, Sales Type <i>Sales</i>, Mode <i>Date</i>.</li>
-          <li>Unggah file .xlsx satu per satu. File baru untuk bulan yang sama otomatis menggantikan data sebelumnya.</li>
-        </ul>
-      </section>
-
-      <UploadForm isOwner={user?.role === "owner"} />
-
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">Riwayat upload</h2>
-        {batches.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-500">Belum ada report yang diunggah.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-neutral-500">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">Report</th>
-                  <th className="py-2 pr-4 font-medium">Outlet</th>
-                  <th className="py-2 pr-4 font-medium">Periode</th>
-                  <th className="py-2 pr-4 font-medium">Diunggah</th>
-                  <th className="py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {batches.map((b) => (
-                  <tr key={b.id} className="border-t border-neutral-200 dark:border-neutral-800">
-                    <td className="py-2 pr-4">{REPORT_LABEL[b.report_type] ?? b.report_type}</td>
-                    <td className="py-2 pr-4">{b.outlets?.name}</td>
-                    <td className="py-2 pr-4 whitespace-nowrap">{fmtDate(b.period_start)} – {fmtDate(b.period_end)}</td>
-                    <td className="py-2 pr-4 whitespace-nowrap">{fmtDateTime(b.uploaded_at)}</td>
-                    <td className="py-2">
-                      <span className={b.status === "active" ? "badge-ok" : "badge-muted"}>{STATUS_LABEL[b.status] ?? b.status}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <UploadForm isOwner={user?.role === "owner"} />
           </div>
-        )}
-      </section>
-    </main>
+          <div className="card card-pad text-sm">
+            <div className="flex items-center gap-2 font-medium">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-soft text-brand">
+                <Icon name="upload" />
+              </span>
+              Cara ekspor dari ESB
+            </div>
+            <ul className="mt-3 space-y-3 text-muted">
+              <li><b className="text-foreground">General Ledger</b>: periode tanggal 1 bulan berjalan s.d. kemarin, Branch per outlet, Account All.</li>
+              <li><b className="text-foreground">Daily Sales Summary</b>: periode sama, Sales Type <i>Sales</i>, Mode <i>Date</i>.</li>
+              <li>Unggah file .xlsx satu per satu. File baru untuk bulan yang sama otomatis menggantikan data sebelumnya.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="card overflow-hidden">
+          <div className="card-pad pb-3">
+            <h2 className="section-title">Riwayat upload</h2>
+          </div>
+          {batches.length === 0 ? (
+            <p className="border-t border-line px-5 py-6 text-sm text-muted">Belum ada report yang diunggah.</p>
+          ) : (
+            <div className="overflow-x-auto border-t border-line">
+              <table className="w-full min-w-[600px] text-left text-sm">
+                <thead className="table-head bg-surface-2">
+                  <tr className="border-b border-line">
+                    <th className="px-4">Report</th>
+                    <th className="px-4">Outlet</th>
+                    <th className="px-4">Periode</th>
+                    <th className="px-4">Diunggah</th>
+                    <th className="px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {batches.map((b) => (
+                    <tr key={b.id} className="border-b border-line last:border-0 hover:bg-surface-2">
+                      <td className="px-4 py-2.5 font-medium">{REPORT_LABEL[b.report_type] ?? b.report_type}</td>
+                      <td className="px-4 py-2.5">{b.outlets?.name}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{fmtDate(b.period_start)} – {fmtDate(b.period_end)}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap text-muted">{fmtDateTime(b.uploaded_at)}</td>
+                      <td className="px-4 py-2.5">
+                        <span className={b.status === "active" ? "badge-ok" : "badge-muted"}>{STATUS_LABEL[b.status] ?? b.status}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </AppShell>
   );
 }
 

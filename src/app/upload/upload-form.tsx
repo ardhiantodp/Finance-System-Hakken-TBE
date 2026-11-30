@@ -60,34 +60,34 @@ export function UploadForm({ isOwner }: { isOwner: boolean }) {
     analysis?.ok && !blockedForRole && analysis.needsConfirmation.every((c) => confirmed.includes(c)) && !result?.ok;
 
   return (
-    <section className="mt-6 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-      <h2 className="text-lg font-semibold">1. Pilih file</h2>
+    <section className="card card-pad">
+      <h2 className="section-title">1. Pilih file</h2>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <input
           ref={fileRef}
           type="file"
           accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           onChange={reset}
-          className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:text-sm dark:file:bg-neutral-800"
+          className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-soft file:text-brand file:font-medium file:px-3 file:py-2 file:text-sm"
         />
         <button onClick={check} disabled={pending} className="btn-primary">
           {pending && !analysis ? "Memeriksa…" : "Periksa file"}
         </button>
       </div>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-bad">{error}</p>}
 
       {analysis && (
         <div className="mt-6">
-          <h2 className="text-lg font-semibold">2. Hasil pemeriksaan</h2>
+          <h2 className="section-title">2. Hasil pemeriksaan</h2>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-neutral-500">Jenis report</dt>
+            <dt className="text-muted">Jenis report</dt>
             <dd>{analysis.kind ? LABEL[analysis.kind] : "Tidak dikenali"}</dd>
-            {analysis.outlet && (<><dt className="text-neutral-500">Outlet</dt><dd>{analysis.outlet.name}</dd></>)}
+            {analysis.outlet && (<><dt className="text-muted">Outlet</dt><dd>{analysis.outlet.name}</dd></>)}
             {analysis.periodStart && (
-              <><dt className="text-neutral-500">Periode</dt><dd>{analysis.periodStart} s.d. {analysis.periodEnd}</dd></>
+              <><dt className="text-muted">Periode</dt><dd>{analysis.periodStart} s.d. {analysis.periodEnd}</dd></>
             )}
             {analysis.summary.map((s, i) => (
-              <Fragment key={i}><dt className="text-neutral-500">{i === 0 ? "Isi" : ""}</dt><dd>{s}</dd></Fragment>
+              <Fragment key={i}><dt className="text-muted">{i === 0 ? "Isi" : ""}</dt><dd>{s}</dd></Fragment>
             ))}
           </dl>
 
@@ -95,12 +95,12 @@ export function UploadForm({ isOwner }: { isOwner: boolean }) {
             <ul className="mt-4 space-y-2 text-sm">
               {analysis.checks.map((c, i) => (
                 <li key={i}>
-                  <span className={c.passed ? "text-green-700 dark:text-green-400" : c.severity === "error" ? "text-red-600" : "text-amber-600"}>
+                  <span className={c.passed ? "text-good" : c.severity === "error" ? "text-bad" : "text-warn"}>
                     {c.passed ? "✓ Lolos" : c.severity === "error" ? "✗ Gagal" : "! Peringatan"}
                   </span>{" "}
                   <span className="font-medium">{c.id}</span> {c.title}
                   {c.details.length > 0 && (
-                    <ul className="ml-5 mt-1 list-disc text-neutral-500">
+                    <ul className="ml-5 mt-1 list-disc text-muted">
                       {c.details.slice(0, 8).map((d, j) => <li key={j}>{d}</li>)}
                       {c.details.length > 8 && <li>dan {c.details.length - 8} lainnya</li>}
                     </ul>
@@ -111,18 +111,18 @@ export function UploadForm({ isOwner }: { isOwner: boolean }) {
           )}
 
           {analysis.errors.length > 0 && (
-            <div className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+            <div className="mt-4 rounded-lg bg-bad-soft p-3 text-sm text-bad">
               {analysis.errors.map((e, i) => <p key={i}>{e}</p>)}
             </div>
           )}
 
           {analysis.ok && analysis.replaces && (
-            <p className="mt-4 text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="mt-4 text-sm text-muted">
               Sudah ada data bulan ini (s.d. {analysis.replaces.periodEnd}). Menyimpan file ini akan menggantikannya.
             </p>
           )}
           {blockedForRole && (
-            <p className="mt-4 text-sm text-red-600">Bulan ini sudah final. Hanya owner yang bisa mengganti datanya.</p>
+            <p className="mt-4 text-sm text-bad">Bulan ini sudah final. Hanya owner yang bisa mengganti datanya.</p>
           )}
           {analysis.ok && !blockedForRole && analysis.needsConfirmation.map((c) => (
             <label key={c} className="mt-3 flex items-start gap-2 text-sm">
@@ -138,14 +138,14 @@ export function UploadForm({ isOwner }: { isOwner: boolean }) {
 
           {analysis.ok && !result?.ok && (
             <div className="mt-6">
-              <h2 className="text-lg font-semibold">3. Simpan</h2>
+              <h2 className="section-title">3. Simpan</h2>
               <button onClick={save} disabled={!canSave || pending} className="btn-primary mt-3">
                 {pending ? "Menyimpan…" : "Simpan ke database"}
               </button>
             </div>
           )}
           {result && (
-            <p className={`mt-4 rounded-md p-3 text-sm ${result.ok ? "bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
+            <p className={`mt-4 rounded-md p-3 text-sm ${result.ok ? "bg-good-soft text-good" : "bg-bad-soft text-bad"}`}>
               {result.message}
             </p>
           )}
