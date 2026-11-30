@@ -151,7 +151,10 @@ export async function analyseReport(db: SupabaseClient, file: Buffer, fileName: 
     result.checks = validateGl(data, ctx);
     if (outlet) {
       const sales = await storedDailySales(db, outlet.id, data.periodStart, data.periodEnd);
-      if (sales) result.checks.push(...crossChecks(validateDailySales(sales, data, ctx), "Daily Sales yang sudah tersimpan"));
+      if (sales) {
+        const cross = validateDailySales(sales, data, ctx).filter((r) => r.id === "V5" || r.id === "V6");
+        result.checks.push(...labelCrossChecks(cross, "Daily Sales yang sudah tersimpan"));
+      }
     }
   } else {
     result.summary.push(
@@ -161,7 +164,7 @@ export async function analyseReport(db: SupabaseClient, file: Buffer, fileName: 
     );
     const gl = outlet ? await storedGl(db, outlet.id, data.periodStart, data.periodEnd, ctx) : null;
     result.checks = validateDailySales(data, gl, ctx);
-    if (gl) result.checks = crossChecks(result.checks, "GL yang sudah tersimpan");
+    if (gl) result.checks = labelCrossChecks(result.checks, "GL yang sudah tersimpan");
   }
 
   if (outlet) {
@@ -291,10 +294,10 @@ function findOutlet(outlets: Outlet[], company: string, branch: string): Outlet 
 }
 
 /** Cross-checks against stored data are labelled so the user knows what was compared. */
-function crossChecks(results: CheckResult[], against: string): CheckResult[] {
-  return results
-    .filter((r) => r.id === "V5" || r.id === "V6")
-    .map((r) => ({ ...r, title: `${r.title} (dibandingkan dengan ${against})` }));
+function labelCrossChecks(results: CheckResult[], against: string): CheckResult[] {
+  return results.map((r) =>
+    r.id === "V5" || r.id === "V6" ? { ...r, title: `${r.title} (dibandingkan dengan ${against})` } : r,
+  );
 }
 
 async function storedGl(
