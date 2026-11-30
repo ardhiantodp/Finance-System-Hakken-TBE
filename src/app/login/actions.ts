@@ -22,7 +22,7 @@ export async function signIn(_prev: string | null, form: FormData): Promise<stri
     }
     return `Login gagal: ${error.message}`;
   }
-  redirect("/upload");
+  redirect("/dashboard");
 }
 
 export async function signOut() {

@@ -26,7 +26,18 @@ Stack: Next.js (App Router, TypeScript) di Vercel + Supabase (PostgreSQL, Auth, 
 - `supabase/migrations/…_import.sql` — fungsi `import_gl` / `import_daily_sales` (satu transaksi),
   view `*_active`, dan bucket Storage `esb-reports` untuk arsip file asli.
 
-Tahap berikutnya: report menu/per jam/P&L/Balance Sheet/POS bulanan, lalu dashboard.
+**Tahap 3 (dashboard)**
+
+- `/dashboard` — KPI bulan berjalan per outlet: penjualan dan growth vs periode tanggal yang sama bulan lalu,
+  bill dan rata-rata per bill, HPP %, margin kotor, biaya tenaga kerja (sesuai tanggal jurnal di ESB, tidak
+  dibagi rata per hari), grafik penjualan harian, rincian per hari, dan laba rugi (owner/direksi).
+- `/bank` — owner/direksi mengisi saldo rekening koran; sistem membandingkannya dengan saldo GL di tanggal yang sama.
+- `supabase/migrations/…_dashboard.sql` — pemetaan akun (kelas akun, kelompok KPI), fungsi `dashboard_daily`,
+  `dashboard_pnl`, `bank_reconciliation`, dan tabel `bank_balance_snapshots`. Fungsi memeriksa role di database:
+  manager tidak menerima laba bersih, biaya lain, dividen, maupun saldo bank.
+- `src/lib/dashboard/` — rumus KPI (dengan unit test).
+
+Tahap berikutnya: report menu/per jam/P&L/Balance Sheet/POS bulanan, input biaya manual, depresiasi, dan target.
 
 ## Menjalankan
 
