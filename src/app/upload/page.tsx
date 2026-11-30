@@ -30,9 +30,13 @@ export default async function UploadPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16">
         <h1 className="text-2xl font-semibold">Upload report ESB</h1>
-        <p className="mt-4 text-neutral-600 dark:text-neutral-300">
-          Akun {user?.email} belum punya akses upload. Hanya owner dan direksi yang bisa mengunggah report.
-        </p>
+        {user?.configError ? (
+          <p className="mt-4 text-red-600">{user.configError}</p>
+        ) : (
+          <p className="mt-4 text-neutral-600 dark:text-neutral-300">
+            Akun {user?.email} belum punya akses upload. Hanya owner dan direksi yang bisa mengunggah report.
+          </p>
+        )}
         <form action={signOut} className="mt-6">
           <button className="btn-secondary">Keluar</button>
         </form>
