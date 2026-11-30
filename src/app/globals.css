@@ -1,58 +1,128 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   Design tokens: warm neutral surface, teal brand accent.
+   Dark mode is its own set of steps, not an automatic inversion.
+   --------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f4f0;
+  --surface: #ffffff;
+  --surface-2: #faf9f7;
+  --foreground: #1c1917;
+  --muted: #78716c;
+  --line: #e7e5e4;
+  --brand: #0f766e;
+  --brand-ink: #ffffff;
+  --brand-soft: #e6f4f1;
+  --good: #15803d;
+  --good-soft: #e8f5ec;
+  --bad: #b91c1c;
+  --bad-soft: #fdecec;
+  --warn: #b45309;
+  --warn-soft: #fdf3e3;
+
+  /* chart */
+  --series-1: #0f766e;
+  --series-2: #c8c3bc;
+  --chart-grid: #ece9e4;
+  --chart-muted: #a8a29e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f0f0e;
+    --surface: #1a1918;
+    --surface-2: #211f1e;
+    --foreground: #f1efec;
+    --muted: #a19d98;
+    --line: #2e2c2a;
+    --brand: #2bb3a3;
+    --brand-ink: #0b1f1d;
+    --brand-soft: #12302c;
+    --good: #4ade80;
+    --good-soft: #14301f;
+    --bad: #f87171;
+    --bad-soft: #3a1717;
+    --warn: #fbbf24;
+    --warn-soft: #3a2a0d;
+
+    --series-1: #2bb3a3;
+    --series-2: #4a4643;
+    --chart-grid: #2a2826;
+    --chart-muted: #77726d;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(28,25,23,0.04)];
+  }
+  .card-pad {
+    @apply p-5;
+  }
+  .section-title {
+    @apply text-base font-semibold;
+  }
+  .section-sub {
+    @apply mt-0.5 text-sm text-muted;
+  }
   .input {
-    @apply w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700;
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
   .btn-primary {
-    @apply rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300;
+    @apply inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-secondary {
-    @apply rounded-md border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700;
+    @apply inline-flex items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:bg-surface-2;
   }
   .badge-ok {
-    @apply rounded bg-green-100 px-2 py-0.5 text-xs text-green-800 dark:bg-green-950 dark:text-green-300;
+    @apply inline-flex items-center gap-1 rounded-full bg-good-soft px-2.5 py-0.5 text-xs font-medium text-good;
   }
   .badge-muted {
-    @apply rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
+    @apply inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-muted ring-1 ring-line;
   }
-}
-
-/* Dashboard chart tokens (single series; dark mode stepped for the dark surface) */
-:root {
-  --series-1: #257de0;
-  --chart-grid: #e5e5e5;
-  --chart-muted: #a3a3a3;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --series-1: #338ced;
-    --chart-grid: #2a2a2a;
-    --chart-muted: #6b6b6b;
+  .badge-warn {
+    @apply inline-flex items-center gap-1 rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn;
+  }
+  .badge-bad {
+    @apply inline-flex items-center gap-1 rounded-full bg-bad-soft px-2.5 py-0.5 text-xs font-medium text-bad;
+  }
+  .segmented {
+    @apply inline-flex rounded-xl bg-surface p-1 ring-1 ring-line;
+  }
+  .segmented a {
+    @apply rounded-lg px-3 py-1.5 text-sm text-muted transition hover:text-foreground;
+  }
+  .segmented a[aria-current="page"] {
+    @apply bg-brand font-medium text-brand-ink shadow-sm;
+  }
+  .table-head th {
+    @apply py-2.5 text-xs font-medium tracking-wide text-muted uppercase;
   }
 }

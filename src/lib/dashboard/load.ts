@@ -20,6 +20,7 @@ export interface DashboardData {
   periodStatus: string;
   management: boolean;
   days: DailyRow[]; // selected month
+  previousDays: DailyRow[]; // month before, for the chart comparison
   kpi: MonthKpi;
   notes: Record<string, string>;
   /** Owner/direksi only: P&L month to date, same days last month, and last month in full. */
@@ -104,6 +105,6 @@ export async function loadDashboard(
 
   return {
     ok: true,
-    data: { outlets, outletId, months, month, periodStatus, management, days, kpi, notes, pnl },
+    data: { outlets, outletId, months, month, periodStatus, management, days, previousDays: prevDays, kpi, notes, pnl },
   };
 }
