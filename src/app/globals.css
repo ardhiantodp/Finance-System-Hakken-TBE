@@ -42,3 +42,17 @@ body {
     @apply rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400;
   }
 }
+
+/* Dashboard chart tokens (single series; dark mode stepped for the dark surface) */
+:root {
+  --series-1: #257de0;
+  --chart-grid: #e5e5e5;
+  --chart-muted: #a3a3a3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --series-1: #338ced;
+    --chart-grid: #2a2a2a;
+    --chart-muted: #6b6b6b;
+  }
+}

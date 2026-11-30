@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { canUpload, getCurrentUser } from "@/lib/auth";
 import { REPORT_LABEL } from "@/lib/import/import-report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signOut } from "../login/actions";
 import { UploadForm } from "./upload-form";
+import { AppNav } from "../app-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -53,16 +53,8 @@ export default async function UploadPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <Link href="/" className="text-sm text-neutral-500 hover:underline">Sistem Keuangan TBE</Link>
-          <h1 className="text-2xl font-semibold">Upload report ESB</h1>
-        </div>
-        <form action={signOut} className="text-sm text-neutral-500">
-          {user?.email} ({user?.role}) ·{" "}
-          <button className="underline">Keluar</button>
-        </form>
-      </header>
+      <AppNav user={user!} active="upload" />
+      <h1 className="mt-6 text-2xl font-semibold">Upload report ESB</h1>
 
       <section className="mt-6 rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
         <p className="font-medium text-neutral-800 dark:text-neutral-100">Cara ekspor dari ESB</p>
